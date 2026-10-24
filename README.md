@@ -40,6 +40,7 @@ Exasol was shrunk from 4 partitions to 1 in October 2026 to free space for non-E
 - **Grow Exasol later:** add `p5` to the storage pool (`st_device_add` / `st_volume_enlarge` via `confd_client`), or reinstall with `DISK_PATHS="/dev/nvme0n1p3 /dev/nvme0n1p5"`. Keep `p5` empty if you may need it.
 - **DB memory:** 32 GiB (of 60). `CCC_PLAY_DB_MEM_SIZE` in the c4 config is ignored by this c4 version, so a fresh install comes up with 2 GiB. Set it after install:
   `confd_client db_stop db_name: Exasol` → `confd_client db_configure db_name: Exasol mem_size: 32768MiB` → `confd_client db_start db_name: Exasol`
+- **License:** a bare `c4 host play` comes up on the BYOL default license (10 GB raw-data cap). `install.sh` copies the license in after deploy; if you bypass it, upload `~/v8_unlimited_lic_2407000925.exasol_license` (expires 2030-12-31) with `confd_client license_upload` (param `license` = full file contents) and check with `confd_client license_info`.
 
 ## Backups
 
