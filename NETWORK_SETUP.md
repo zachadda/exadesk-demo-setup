@@ -19,7 +19,7 @@ EC2 t3.small (52.28.97.243) — Frankfurt
         |
         | WireGuard encrypted tunnel
         |
-Minisforum (192.168.5.59 LAN / 100.117.230.47 Tailscale)
+Minisforum (192.168.5.58 LAN / 100.117.230.47 Tailscale)
   ├── Exasol 2025.2.1 (c4 4.29.0)
   ├── Admin UI (port 8443)
   ├── Tailscale
@@ -46,8 +46,8 @@ Minisforum (192.168.5.59 LAN / 100.117.230.47 Tailscale)
 ### From home LAN (direct)
 | Service | Address | Protocol |
 |---------|---------|----------|
-| Database | `192.168.5.59:8563` | JDBC/SQL |
-| Admin UI | `https://192.168.5.59:8443` | HTTPS |
+| Database | `192.168.5.58:8563` | JDBC/SQL |
+| Admin UI | `https://192.168.5.58:8443` | HTTPS |
 
 ### Credentials
 - **Database:** user `sys` / password `Exasol123!`
@@ -61,11 +61,14 @@ Minisforum (192.168.5.59 LAN / 100.117.230.47 Tailscale)
 
 **OS:** Ubuntu (XFS root)
 **Disk:** Kingston NVMe 1TB
-- `/dev/nvme0n1p2` — 100GB OS
-- `/dev/nvme0n1p3-p6` — 4x 231GB Exasol data
+- `/dev/nvme0n1p2` — 93GB OS
+- `/dev/nvme0n1p3` — 215GB Exasol data
+- `/dev/nvme0n1p4` — 215GB `/data` (xfs)
+- `/dev/nvme0n1p5-p6` — spare
 
 **Network:**
-- LAN IP: `192.168.5.59` (DHCP reservation on Eero router, MAC `c4:8b:66:54:37:cb`)
+- LAN IP: `192.168.5.58` — ethernet `enp2s0` (MAC `58:47:ca:77:83:45`), default route; Exasol/c4 are configured on this address
+- WiFi: `192.168.5.59` — `wlp4s0` (MAC `c4:8b:66:54:37:cb`, DHCP reservation on Eero router), fallback route
 - Tailscale IP: `100.117.230.47`
 
 **Firewall (UFW):**
@@ -79,7 +82,7 @@ sudo ufw enable
 **Desktop (RDP):**
 - Desktop environment: **xfce4** (GNOME causes black screen over xrdp)
 - RDP server: `xrdp` (port 3389)
-- Connect via any RDP client to `192.168.5.59`
+- Connect via any RDP client to `192.168.5.58`
 - Session config: `~/.xsession` → `startxfce4`
 
 **Services:**
@@ -201,7 +204,7 @@ sudo systemctl restart c4_cloud_command
 
 ### Verify database is running
 ```bash
-nc -zv 192.168.5.59 8563
+nc -zv 192.168.5.58 8563
 # or check DWAd log:
 sudo tail ~/.ccc/play/local/*/main/11/data/logs/logd/DWAd.log
 ```

@@ -13,7 +13,7 @@ EXADesk is a single-node Exasol deployment running on consumer desktop hardware.
 | **Machine** | Minisforum EliteMini Series |
 | **CPU** | AMD Ryzen 9 8945HS — 8 cores / 16 threads @ up to 5.26 GHz |
 | **RAM** | 64 GB DDR5 |
-| **Storage** | 1 TB Kingston NVMe SSD |
+| **Storage** | 1 TB Kingston NVMe SSD (215 GB to Exasol, see Disk Layout) |
 | **GPU** | AMD Radeon 780M (integrated) |
 | **Form Factor** | Mini PC (~5" x 5" x 2") |
 
@@ -29,13 +29,28 @@ EXADesk is a single-node Exasol deployment running on consumer desktop hardware.
 
 | Partition | Size | Purpose |
 |-----------|------|---------|
-| nvme0n1p2 | 100 GB | OS (Ubuntu) |
-| nvme0n1p3 | 231 GB | Exasol data |
-| nvme0n1p4 | 231 GB | Exasol data |
-| nvme0n1p5 | 231 GB | Exasol data |
-| nvme0n1p6 | 231 GB | Exasol data |
+| nvme0n1p2 | 93 GB | OS (Ubuntu, xfs `/`) |
+| nvme0n1p3 | 215 GB | Exasol data (raw) |
+| nvme0n1p4 | 215 GB | `/data` (xfs, fstab by UUID, `nofail`), symlinked as `~/data` |
+| nvme0n1p5 | 215 GB | Spare (blank) |
+| nvme0n1p6 | 215 GB | Spare (blank) |
 
-**Total Exasol storage: ~860 GB across 4 raw NVMe partitions**
+Exasol was shrunk from 4 partitions to 1 in October 2026 to free space for non-Exasol work. Put large media in `~/data`, not under `~` (root).
+
+- **Grow Exasol later:** add `p5` to the storage pool (`st_device_add` / `st_volume_enlarge` via `confd_client`), or reinstall with `DISK_PATHS="/dev/nvme0n1p3 /dev/nvme0n1p5"`. Keep `p5` empty if you may need it.
+- **DB memory:** 32 GiB (of 60). `CCC_PLAY_DB_MEM_SIZE` in the c4 config is ignored by this c4 version, so a fresh install comes up with 2 GiB. Set it after install:
+  `confd_client db_stop db_name: Exasol` → `confd_client db_configure db_name: Exasol mem_size: 32768MiB` → `confd_client db_start db_name: Exasol`
+
+## Backups
+
+- Nightly full backup `daily_2am` (level 0, 02:00, expires 1 week) to remote volume `v_s3_backup` (id 10001), S3 bucket `zaad-exadesk-backups` (us-east-2).
+- Bucket lifecycle rule `expire-old-backups-7d` deletes objects after 7 days.
+- Connection details: `_scratch/exasol-backup.env` (local, gitignored); secret in macOS Keychain `exadesk_s3_backup_secret`; full copy on the box at `~/exasol-backup.env`.
+- Restore was tested 2026-10-24 (~24 min for 31 GiB): `remote_volume_add` with `remote_volume_id` as an integer, `db_backup_list show_foreign: true` to find backups from the previous DB instance, then `db_restore restore_type: blocking` (returns immediately; watch `db_info` → `operation: N % (Restore)`).
+
+## Maintenance
+
+- Check `df -h /` every few months. Root filled to 100% in October 2026 from old VS Code extension versions (`~/.vscode/extensions`), which crashed Exasol on restart. Prune old `anthropic.claude-code-*` versions there.
 
 ## Network Architecture
 
@@ -61,10 +76,10 @@ See [NETWORK_SETUP.md](NETWORK_SETUP.md) for full details.
 
 | Service | Local | Remote (via EC2) |
 |---------|-------|-----------------|
-| Database (JDBC) | `192.168.5.59:8563` | `52.28.97.243:8563` |
-| Admin UI | `https://192.168.5.59:8443` | `https://52.28.97.243:8443` |
-| Admin API | `192.168.5.59:4444` | `52.28.97.243:4444` |
-| BucketFS | `192.168.5.59:2580-2581` | `52.28.97.243:2580-2581` |
+| Database (JDBC) | `192.168.5.58:8563` | `52.28.97.243:8563` |
+| Admin UI | `https://192.168.5.58:8443` | `https://52.28.97.243:8443` |
+| Admin API | `192.168.5.58:4444` | `52.28.97.243:4444` |
+| BucketFS | `192.168.5.58:2580-2581` | `52.28.97.243:2580-2581` |
 
 JDBC connection string:
 ```

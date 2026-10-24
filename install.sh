@@ -26,7 +26,8 @@ EXASOL_VERSION="2025.2.1"
 EXASOL_PACKAGE="/home/$INSTALL_USER/exasol-$EXASOL_VERSION.tar.gz"
 LICENSE_FILE="/home/$INSTALL_USER/v8_unlimited_lic_2407000925.exasol_license"
 #DISK_PATHS="/dev/sdb"
-DISK_PATHS="/dev/nvme0n1p3 /dev/nvme0n1p4 /dev/nvme0n1p5 /dev/nvme0n1p6"
+# Exasol gets p3 only; p4 is /data (xfs), p5/p6 are spare. See README "Disk Layout".
+DISK_PATHS="/dev/nvme0n1p3"
 
 echo -e "${CYAN}=== Setting up installation user ===${RESET}"
 
