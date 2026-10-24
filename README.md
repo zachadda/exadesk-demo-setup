@@ -41,6 +41,7 @@ Exasol was shrunk from 4 partitions to 1 in October 2026 to free space for non-E
 - **DB memory:** 32 GiB (of 60). `CCC_PLAY_DB_MEM_SIZE` in the c4 config is ignored by this c4 version, so a fresh install comes up with 2 GiB. Set it after install:
   `confd_client db_stop db_name: Exasol` → `confd_client db_configure db_name: Exasol mem_size: 32768MiB` → `confd_client db_start db_name: Exasol`
 - **License:** a bare `c4 host play` comes up on the BYOL default license (10 GB raw-data cap). `install.sh` copies the license in after deploy; if you bypass it, upload `~/v8_unlimited_lic_2407000925.exasol_license` (expires 2030-12-31) with `confd_client license_upload` (param `license` = full file contents) and check with `confd_client license_info`.
+- **Admin UI:** a new deployment replaces `exasol-admin-ui.service` with c4's stock unit, which works on c4 4.29 (it finds `dist/apps/admin` on its own) but isn't started until c4 restarts. After a reinstall run `sudo systemctl start exasol-admin-ui` and check `https://192.168.5.58:8443`.
 
 ## Backups
 
