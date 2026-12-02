@@ -50,8 +50,8 @@ Minisforum (192.168.5.58 LAN / 100.117.230.47 Tailscale)
 | Admin UI | `https://192.168.5.58:8443` | HTTPS |
 
 ### Credentials
-- **Database:** user `sys` / password `Exasol123!`
-- **Admin UI:** user `admin` / password `Exasol123!`
+- **Database:** user `sys` / password in `_scratch/exadesk-credentials.env`
+- **Admin UI:** user `admin` / password in `_scratch/exadesk-credentials.env`
 
 ---
 

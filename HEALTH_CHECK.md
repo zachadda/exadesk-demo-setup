@@ -84,7 +84,7 @@ All thresholds are env-var overrideable — set them in the service file's `[Ser
 | `MIN_BACKUP_GB` | `1.0` | Skip backups below this size (filters out empty post-loss backups) |
 | `DB_HOST`, `DB_PORT`, `COS_PORT` | `192.168.5.58`, `8563`, `20002` | Connection targets |
 | `DB_NAME` | `Exasol` | Database name |
-| `DB_USER`, `DB_PASS` | `sys`, `Exasol123!` | DB credentials |
+| `DB_USER`, `DB_PASS` | `sys`, set via env (see `_scratch/exadesk-credentials.env`) | DB credentials |
 
 The expected per-table row counts are hardcoded in an associative array near the top of the script (`EXPECTED_COUNTS`). If you regenerate the TPC-H data and the counts change, update that array.
 
